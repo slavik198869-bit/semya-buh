@@ -41,7 +41,7 @@ function rateLimited(ip) {
 }
 
 function esc(text) {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function clean(data) {
@@ -54,7 +54,7 @@ function clean(data) {
   return out;
 }
 
-function telegramPayload(env, fields, ip) {
+function telegramPayload(chatId, fields, ip) {
   const lines = ['<b>Новая заявка с сайта</b>', ''];
   const labels = [['name', 'Имя'], ['phone', 'Телефон'], ['email', 'E-mail'], ['message', 'Сообщение']];
   for (const [key, label] of labels) {
@@ -66,29 +66,79 @@ function telegramPayload(env, fields, ip) {
   lines.push('');
   lines.push('<i>' + stamp + ' · ' + esc(ip) + '</i>');
   return JSON.stringify({
-    chat_id: env.TG_CHAT_ID,
+    chat_id: chatId,
     text: lines.join('\n'),
     parse_mode: 'HTML',
     disable_web_page_preview: true
   });
 }
 
-async function sendToTelegram(env, fields, ip) {
-  const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/sendMessage', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: telegramPayload(env, fields, ip)
-  });
-  const body = await res.json();
-  if (!body.ok) throw new Error(body.description || 'telegram error');
+function maskToken(token) {
+  if (!token) return 'empty';
+  return 'len=' + token.length + ' tail=' + token.slice(-4);
+}
+
+async function sendToTelegram(token, chatId, fields, ip) {
+  const url = 'https://api.telegram.org/bot' + token + '/sendMessage';
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: telegramPayload(chatId, fields, ip)
+    });
+  } catch (e) {
+    console.error('telegram_fetch_failed', { chat_id: chatId, token: maskToken(token), message: e && e.message, stack: e && e.stack });
+    throw new Error('telegram fetch failed: ' + (e && e.message));
+  }
+
+  let body = null;
+  let rawHead = '';
+  try {
+    if (typeof res.text === 'function') {
+      const raw = await res.text();
+      rawHead = raw.slice(0, 300);
+      body = JSON.parse(raw);
+    } else {
+      body = await res.json();
+    }
+  } catch (e) {
+    console.error('telegram_non_json', { status: res.status, chat_id: chatId, body_head: rawHead, message: e && e.message });
+    throw new Error('telegram non-json response, status ' + res.status);
+  }
+
+  if (res.ok === false || !body || !body.ok) {
+    console.error('telegram_api_error', {
+      status: res.status,
+      error_code: body && body.error_code,
+      description: body && body.description,
+      chat_id: chatId,
+      token: maskToken(token)
+    });
+    throw new Error('telegram ' + ((body && body.error_code) || res.status) + ': ' + ((body && body.description) || 'unknown'));
+  }
+
+  console.log('telegram_ok', { chat_id: chatId, message_id: body.result && body.result.message_id });
+  return body.result;
 }
 
 export async function onRequest(context) {
   const { request, env } = context;
+
   if (request.method === 'OPTIONS') return noContent();
   if (request.method !== 'POST') return json(405, { ok: false, error: 'not found' });
 
-  if (!env.TG_TOKEN || !env.TG_CHAT_ID) {
+  const token = typeof env.TG_TOKEN === 'string' ? env.TG_TOKEN.trim() : '';
+  const chatId = typeof env.TG_CHAT_ID === 'string' ? env.TG_CHAT_ID.trim() : '';
+
+  if (!token || !chatId) {
+    console.error('env_missing', {
+      has_token: Boolean(token),
+      has_chat: Boolean(chatId),
+      token: maskToken(token),
+      chat_id_len: chatId.length,
+      env_keys: Object.keys(env).filter((k) => /TG_|TELEGRAM|CHAT/i.test(k))
+    });
     return json(500, { ok: false, error: 'Приём заявок не настроен. Позвоните нам.' });
   }
 
@@ -121,8 +171,9 @@ export async function onRequest(context) {
   if (rateLimited(ip)) return json(429, { ok: false, error: 'Слишком много заявок подряд. Попробуйте позже.' });
 
   try {
-    await sendToTelegram(env, fields, ip);
+    await sendToTelegram(token, chatId, fields, ip);
   } catch (e) {
+    console.error('lead_send_failed', { ip, chat_id: chatId, reason: e && e.message });
     return json(502, { ok: false, error: 'Не удалось отправить заявку. Позвоните нам.' });
   }
   return json(200, { ok: true });
