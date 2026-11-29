@@ -362,17 +362,30 @@ main.landing-public-mode .lp-hero2 .lp-hero2__accent { color: #fff !important; }
 .lp-plan--hot::before { background: var(--lp-accent-deep); }
 .lp-req { color: var(--lp-ink-soft); }
 
-/* block1286 — политика обработки персональных данных */
+/* block1286 — политика: выезжающая панель по ссылке */
 .lp-legal { background: var(--lp-paper); }
 .lp-legal .lp-legal__wrap { max-width: 820px; }
-.lp-legal__title { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: var(--lp-ink); margin: 0 0 18px; text-transform: none; }
+.lp-legal__title { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.25; font-weight: 600; letter-spacing: -.015em; color: var(--lp-ink); margin: 0; text-transform: none; }
 .lp-legal__note { font-size: 15px; line-height: 1.65; color: var(--lp-ink-soft); margin: 0 0 28px; padding-left: 16px; border-left: 3px solid var(--lp-accent); }
 .lp-legal__h { font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--lp-ink); margin: 26px 0 8px; text-transform: none; }
 .lp-legal__p { font-size: 15px; line-height: 1.7; color: var(--lp-ink-soft); margin: 0 0 10px; }
 .lp-legal__p a, .lp-legal__note a { color: var(--lp-accent-deep); text-decoration: underline; }
+
+.lp-legal--panel { position: fixed; inset: 0; z-index: 1200; display: none; }
+.lp-legal--panel.is-open { display: block; }
+.lp-legal__overlay { position: absolute; inset: 0; background: rgba(16,28,38,.55); }
+.lp-legal__dialog { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(720px, 100%); background: var(--lp-paper); box-shadow: -18px 0 48px rgba(16,28,38,.22); }
+.lp-legal__bar { display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px 18px; border-bottom: 1px solid rgba(16,28,38,.12); }
+.lp-legal__bar .lp-legal__title { flex: 1 1 auto; }
+.lp-legal__close { flex: 0 0 auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin: -4px -4px 0 0; border: 0; border-radius: 50%; background: none; color: var(--lp-ink); font-size: 30px; line-height: 1; cursor: pointer; }
+.lp-legal__close:hover, .lp-legal__close:focus-visible { background: rgba(16,28,38,.08); }
+.lp-legal__body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 24px 40px; }
+body.lp-legal-lock { overflow: hidden; }
 @media (max-width: 575px) {
-  .lp-legal__title { font-size: 22px; }
+  .lp-legal__title { font-size: 20px; }
   .lp-legal__p { font-size: 14px; }
+  .lp-legal__bar { padding: 16px 16px 14px; }
+  .lp-legal__body { padding: 18px 16px 32px; }
 }
 
 /* block1267 — вместо двух каруселей */
@@ -756,9 +769,14 @@ main.landing-public-mode .lp-hero2 .lp-hero2__accent { color: #fff !important; }
 			<div class="g-site-node-text g-color-gray-dark-v5"><p>Позвоните, напишите в Telegram или оставьте заявку — ответим в рабочее время в течение 24 часов.</p><p><a href="tel:+375291779007">+375 (29) 177-90-07</a> · <a href="mailto:moroznasta257@gmail.com">moroznasta257@gmail.com</a> · <a href="https://t.me/one_in_seven" target="_blank" rel="noopener">Telegram</a></p></div>
         </div>
 
-    </section></div><div id="block1286" class="block-wrapper block-04-7-one-col-fix-with-title-and-text-2 lp-legal"><section class="g-site g-py-20 g-pt-60 g-pb-60 g-bg-main">
-<div class="container lp-legal__wrap">
-	<h2 class="lp-legal__title">Политика в отношении обработки персональных данных</h2>
+    </section></div><div id="block1286" class="lp-legal--panel" role="dialog" aria-modal="true" aria-labelledby="lpLegalTitle" aria-hidden="true">
+<div class="lp-legal__overlay" data-lp-legal-close></div>
+<div class="lp-legal__dialog" role="document">
+<div class="lp-legal__bar">
+	<h2 class="lp-legal__title" id="lpLegalTitle">Политика в отношении обработки персональных данных</h2>
+	<button class="lp-legal__close" type="button" aria-label="Закрыть политику" data-lp-legal-close>&times;</button>
+</div>
+<div class="lp-legal lp-legal__body">
 	<p class="lp-legal__note">Общество с ограниченной ответственностью «СемьЯ-Бух» (УНП 194018313, юридический адрес: 220073, г. Минск, ул. Скрыганова, д. 6, пом. 7) обрабатывает персональные данные в соответствии с Законом Республики Беларусь от 7 мая 2021 г. № 99-З «О защите персональных данных».</p>
 	<h3 class="lp-legal__h">1. Какие данные мы собираем</h3>
 	<p class="lp-legal__p">Через форму заявки на этом сайте: имя, номер телефона, адрес электронной почты (если указан) и текст сообщения. При посещении сайта автоматически собираются обезличенные технические данные: IP-адрес, тип браузера и устройства, адрес предыдущей страницы, действия на странице.</p>
@@ -767,17 +785,19 @@ main.landing-public-mode .lp-hero2 .lp-hero2__accent { color: #fff !important; }
 	<h3 class="lp-legal__h">3. Правовое основание</h3>
 	<p class="lp-legal__p">Согласие субъекта персональных данных, которое вы даёте, отмечая соответствующую галочку перед отправкой заявки. Согласие добровольное и может быть отозвано в любой момент.</p>
 	<h3 class="lp-legal__h">4. Кому передаём</h3>
-	<p class="lp-legal__p">Данные не продаются и не передаются третьим лицам для рекламы. Доступ к ним имеют только сотрудники ООО «СемьЯ-Бух», занятые обработкой заявок. Для работы сайта используются сервисы Яндекс.Метрики (ООО «Яндекс») и мессенджер Telegram — в объёме, необходимом для доставки уведомления о заявке и сбора статистики.</p>
+	<p class="lp-legal__p">Данные не продаются и не передаются третьим лицам для рекламы. Доступ к ним имеют только сотрудники ООО «СемьЯ-Бух», занятые обработкой заявок. Для доставки уведомления о заявке используется мессенджер Telegram — в объёме, необходимом для этой доставки.</p>
 	<h3 class="lp-legal__h">5. Сколько храним</h3>
 	<p class="lp-legal__p">Заявки хранятся не дольше, чем это нужно для обработки обращения и исполнения договора, либо до отзыва согласия. После этого данные удаляются.</p>
-	<h3 class="lp-legal__h">6. Cookie и счётчики</h3>
-	<p class="lp-legal__p">Сайт использует файлы cookie и Яндекс.Метрику для статистики посещений и анализа удобства страниц. Вы можете отключить cookie в настройках браузера — часть функций сайта при этом может работать иначе.</p>
+	<h3 class="lp-legal__h">6. Cookie</h3>
+	<p class="lp-legal__p">Сайт использует файлы cookie, чтобы форма заявки работала корректно. Вы можете отключить cookie в настройках браузера — часть функций сайта при этом может работать иначе.</p>
 	<h3 class="lp-legal__h">7. Ваши права</h3>
 	<p class="lp-legal__p">Вы вправе получить информацию об обработке своих данных, требовать их изменения или удаления, а также отозвать согласие. Для этого напишите на <a href="mailto:moroznasta257@gmail.com">moroznasta257@gmail.com</a> или позвоните по телефону <a href="tel:+375291779007">+375 (29) 177-90-07</a>. Запрос рассматривается в срок, установленный законодательством.</p>
 	<h3 class="lp-legal__h">8. Изменения политики</h3>
 	<p class="lp-legal__p">Актуальная редакция всегда опубликована на этой странице. Дата последнего обновления: 9 ноября 2026 г.</p>
 </div>
-</section></div><div id="block1282" class="block-wrapper block-33-4-form-1-transparent-black-no-text-simple"><section class="g-site g-pos-rel g-bg-primary-dark-v1 g-pt-30 g-pb-30 g-site-node-bgimg g-bg-img-hero g-bg-cover g-bg-black-opacity-0_7--after" style="background-image: url('as/images/landing/business/1920x1080/img4.jpg');">
+</div>
+</div>
+<div id="block1282" class="block-wrapper block-33-4-form-1-transparent-black-no-text-simple"><section class="g-site g-pos-rel g-bg-primary-dark-v1 g-pt-30 g-pb-30 g-site-node-bgimg g-bg-img-hero g-bg-cover g-bg-black-opacity-0_7--after" style="background-image: url('as/images/landing/business/1920x1080/img4.jpg');">
 
 	<div class="container g-z-index-1 g-pos-rel g-px-0">
 		<div class="row no-gutters align-items-center">
@@ -968,6 +988,50 @@ main.landing-public-mode .lp-hero2 .lp-hero2__accent { color: #fff !important; }
 
 
 </main>
+
+<script>
+(function () {
+  var panel = document.getElementById("block1286");
+  if (!panel) return;
+  var body = panel.querySelector(".lp-legal__body");
+  var closeBtn = panel.querySelector(".lp-legal__close");
+  var openedFrom = null;
+
+  function open(e) {
+    if (e) { e.preventDefault(); openedFrom = e.currentTarget; }
+    panel.classList.add("is-open");
+    panel.setAttribute("aria-hidden", "false");
+    document.body.classList.add("lp-legal-lock");
+    if (body) { body.scrollTop = 0; }
+    if (closeBtn) { closeBtn.focus(); }
+  }
+
+  function close() {
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("lp-legal-lock");
+    if (openedFrom && openedFrom.focus) { openedFrom.focus(); }
+    openedFrom = null;
+  }
+
+  var links = document.querySelectorAll('a[href="#block1286"]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].removeAttribute("target");
+    links[i].removeAttribute("rel");
+    links[i].addEventListener("click", open);
+  }
+
+  panel.addEventListener("click", function (e) {
+    if (e.target.closest("[data-lp-legal-close]")) { close(); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) { close(); }
+  });
+
+  if (location.hash === "#block1286") { open(); }
+})();
+</script>
 
 </body>
 </html>
