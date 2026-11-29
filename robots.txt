@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Host: https://semya-buh.by
+Sitemap: https://semya-buh.by/sitemap.xml
