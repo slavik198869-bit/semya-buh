@@ -896,6 +896,7 @@ body.lp-legal-lock { overflow: hidden; }
 							}).then(function () {
 								show('Спасибо! Заявка принята — Анастасия свяжется с вами в рабочее время.', false);
 								form.reset();
+								if (window.ym) { ym(114153306, 'reachGoal', 'form_submit'); }
 							}).catch(function (err) {
 								show((err && err.message ? err.message + ' ' : '') + 'Не удалось отправить заявку. Позвоните +375 (29) 177-90-07 или напишите в Telegram.', true);
 							}).then(function () {
@@ -1030,6 +1031,30 @@ body.lp-legal-lock { overflow: hidden; }
   });
 
   if (location.hash === "#block1286") { open(); }
+})();
+
+// Цели Яндекс.Метрики 114153306: клик по телефону и переход в мессенджер
+(function () {
+  var called = {};
+  function goal(name) {
+    if (window.ym) { ym(114153306, 'reachGoal', name); }
+  }
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    if (href.indexOf("tel:") === 0) {
+      if (called.phone) return;
+      called.phone = true;
+      goal("phone_click");
+      return;
+    }
+    if (/^https?:\/\/(t\.me|telegram\.me|wa\.me|viber\.)/i.test(href)) {
+      if (called.messenger) return;
+      called.messenger = true;
+      goal("messenger_click");
+    }
+  }, true);
 })();
 </script>
 
